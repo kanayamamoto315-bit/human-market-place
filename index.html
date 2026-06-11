@@ -1,0 +1,1468 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HUMAN STOCK #001</title>
+  <style>
+    :root {
+      --black: #030303;
+      --white: #f4f1ea;
+      --pale: #c9c2b6;
+      --gray: #7d7770;
+      --dim: #191715;
+      --line: rgba(255, 255, 255, 0.15);
+      --red: #8d1717;
+      --red2: rgba(141, 23, 23, 0.45);
+      --gold: #b9a57c;
+      --serif: "Times New Roman", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+      --sans: "Helvetica Neue", Arial, "Yu Gothic", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      background: #000;
+      color: var(--white);
+      font-family: var(--sans);
+      overflow-x: hidden;
+    }
+
+    button {
+      color: inherit;
+      font: inherit;
+    }
+
+    .app {
+      position: relative;
+      min-height: 100vh;
+      isolation: isolate;
+      background:
+        radial-gradient(circle at 47% 37%, rgba(255, 245, 220, var(--light, 0.03)), transparent 30%),
+        radial-gradient(circle at 57% 66%, rgba(141, 23, 23, 0.18), transparent 34%),
+        linear-gradient(118deg, transparent 0 43%, rgba(185, 165, 124, 0.055) 44%, transparent 54%),
+        linear-gradient(180deg, #050505 0%, #000 62%, #070202 100%);
+      overflow: hidden;
+    }
+
+    .app::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      pointer-events: none;
+      opacity: 0.25;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.05) 0 1px, transparent 1px 4px),
+        radial-gradient(circle at 18% 20%, rgba(255,255,255,0.05), transparent 17%),
+        radial-gradient(circle at 90% 72%, rgba(255,255,255,0.04), transparent 19%);
+      mix-blend-mode: screen;
+      animation: scan 7s linear infinite;
+    }
+
+    .app::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 31;
+      pointer-events: none;
+      opacity: 0.13;
+      background-image:
+        linear-gradient(115deg, transparent 0 44%, rgba(255,255,255,0.11) 45%, transparent 46% 100%),
+        repeating-radial-gradient(circle at 20% 35%, rgba(255,255,255,0.14) 0 1px, transparent 1px 5px);
+      animation: dust 1.7s steps(2) infinite;
+    }
+
+    .screen {
+      display: none;
+      min-height: 100vh;
+      position: relative;
+      z-index: 2;
+    }
+
+    .screen.active { display: flex; }
+
+    .title-screen {
+      align-items: center;
+      justify-content: center;
+      padding: 7vh 7vw;
+      text-align: center;
+    }
+
+    .title-wrap { width: min(980px, 100%); }
+
+    .catalogue {
+      margin-bottom: clamp(36px, 8vh, 82px);
+      color: var(--gray);
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(44px, 10vw, 132px);
+      font-weight: 400;
+      line-height: 0.86;
+      text-transform: uppercase;
+      text-shadow: 0 0 24px rgba(255,255,255,0.14);
+    }
+
+    .subtitle {
+      margin: clamp(22px, 5vh, 52px) 0 0;
+      color: var(--pale);
+      font-family: var(--serif);
+      font-size: clamp(18px, 3.1vw, 36px);
+      font-style: italic;
+    }
+
+    .brief {
+      width: min(620px, 100%);
+      margin: 22px auto 0;
+      color: var(--gray);
+      font-size: 13px;
+      line-height: 1.9;
+    }
+
+    .start-line {
+      width: min(480px, 80%);
+      height: 1px;
+      margin: clamp(34px, 7vh, 68px) auto 28px;
+      background: linear-gradient(90deg, transparent, var(--line), var(--red2), var(--line), transparent);
+    }
+
+    .btn {
+      min-height: 48px;
+      border: 1px solid var(--line);
+      border-radius: 0;
+      padding: 13px 18px;
+      background: rgba(255,255,255,0.028);
+      color: var(--white);
+      font-size: 12px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+      touch-action: manipulation;
+    }
+
+    .btn:hover,
+    .btn:focus-visible {
+      border-color: rgba(255,255,255,0.42);
+      background: rgba(255,255,255,0.09);
+      outline: none;
+      transform: translateY(-1px);
+    }
+
+    .btn.red {
+      border-color: rgba(141,23,23,0.64);
+      color: #ffe8e8;
+    }
+
+    .main-screen {
+      flex-direction: column;
+      padding: clamp(14px, 2.5vw, 30px);
+    }
+
+    .camera-ui {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      color: var(--gray);
+      font-size: 10px;
+      letter-spacing: 0.17em;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    .camera-ui strong {
+      color: var(--pale);
+      font-weight: 400;
+    }
+
+    .camera-ui .center {
+      color: var(--red);
+      text-align: center;
+    }
+
+    .camera-ui .right { text-align: right; }
+
+    .play-area {
+      display: grid;
+      grid-template-columns: 240px minmax(300px, 1fr) 270px;
+      gap: clamp(14px, 2vw, 26px);
+      width: min(1320px, 100%);
+      margin: 18px auto 0;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .panel {
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+      min-width: 0;
+    }
+
+    .panel-title {
+      margin: 0 0 12px;
+      color: var(--gray);
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    .mission {
+      color: var(--pale);
+      font-family: var(--serif);
+      font-size: 18px;
+      line-height: 1.55;
+      min-height: 58px;
+    }
+
+    .hint {
+      margin-top: 12px;
+      color: var(--gray);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .meters {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .meter-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--gray);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .meter-track {
+      height: 3px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      width: 10%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--gray), var(--pale), var(--red));
+      transition: width 260ms ease;
+    }
+
+    .inventory {
+      display: grid;
+      gap: 8px;
+      margin-top: 18px;
+      color: var(--gray);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .room {
+      position: relative;
+      min-height: 560px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      perspective: 900px;
+    }
+
+    .room::before {
+      content: "";
+      position: absolute;
+      inset: 8% 7% 14%;
+      border: 1px solid rgba(255,255,255,0.055);
+      background:
+        linear-gradient(102deg, transparent 0 32%, rgba(255,255,255,0.075) 38%, transparent 48%),
+        linear-gradient(90deg, transparent, rgba(255,255,255,0.035), transparent),
+        radial-gradient(circle at 50% 40%, rgba(255,255,255,0.07), transparent 31%);
+      opacity: 0.7;
+    }
+
+    .floor {
+      position: absolute;
+      left: 50%;
+      bottom: 4%;
+      width: min(740px, 90vw);
+      height: min(250px, 32vw);
+      transform: translateX(-50%) rotateX(67deg);
+      border: 1px solid rgba(255,255,255,0.06);
+      background: radial-gradient(ellipse at center, rgba(255,255,255,0.12), rgba(255,255,255,0.01) 58%, transparent 70%);
+    }
+
+    .subject {
+      position: relative;
+      width: min(330px, 64vw);
+      height: min(470px, 74vh);
+      min-height: 370px;
+      transform: translateY(var(--rise, 16px)) scale(var(--scale, 1));
+      filter: drop-shadow(0 38px 46px rgba(0,0,0,0.9));
+      transition: transform 360ms ease, filter 360ms ease;
+    }
+
+    .subject::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 5%;
+      width: 28%;
+      aspect-ratio: 1;
+      transform: translateX(-50%) rotate(var(--head, 0deg));
+      border-radius: 48% 48% 43% 43%;
+      background:
+        radial-gradient(circle at var(--eye-x, 50%) 42%, rgba(240,235,224,var(--eye-alpha,0)) 0 2px, transparent 3px),
+        radial-gradient(circle at calc(var(--eye-x, 50%) + 15%) 43%, rgba(240,235,224,var(--eye-alpha,0)) 0 2px, transparent 3px),
+        radial-gradient(ellipse at 57% 58%, rgba(185,165,124,0.11), transparent 18%),
+        linear-gradient(125deg, transparent 0 38%, rgba(255,255,255,0.13) 42%, transparent 50%),
+        linear-gradient(180deg, #2a221c, #070706 72%);
+      box-shadow:
+        inset 0 -18px 18px rgba(0,0,0,0.9),
+        inset 13px 0 18px rgba(255,255,255,0.035),
+        inset -16px 0 20px rgba(0,0,0,0.76);
+      z-index: 8;
+    }
+
+    .hair {
+      position: absolute;
+      left: 50%;
+      top: 3.2%;
+      width: 31%;
+      height: 15%;
+      transform: translateX(-50%) rotate(-2deg);
+      border-radius: 54% 46% 36% 32%;
+      background:
+        radial-gradient(circle at 30% 20%, rgba(255,255,255,0.13), transparent 22%),
+        linear-gradient(145deg, #211912, #050505 72%);
+      clip-path: polygon(6% 58%, 17% 13%, 43% 0, 79% 8%, 96% 39%, 84% 69%, 62% 58%, 48% 79%, 30% 58%, 19% 72%);
+      z-index: 9;
+    }
+
+    .brow {
+      position: absolute;
+      left: 50%;
+      top: 15.6%;
+      width: 21%;
+      height: 2px;
+      transform: translateX(-50%) rotate(-2deg);
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent);
+      z-index: 10;
+      opacity: calc(0.2 + var(--eye-alpha, 0) * 0.8);
+    }
+
+    .mouth {
+      position: absolute;
+      left: 50%;
+      top: 20.6%;
+      width: 10%;
+      height: 2px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, transparent, rgba(141,23,23,0.75), rgba(238,226,214,0.2), transparent);
+      box-shadow: 0 0 9px rgba(141,23,23,0.28);
+      z-index: 11;
+    }
+
+    .jaw {
+      position: absolute;
+      left: 50%;
+      top: 19%;
+      width: 17%;
+      height: 6%;
+      transform: translateX(-50%);
+      border-radius: 0 0 48% 48%;
+      background:
+        linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent),
+        linear-gradient(180deg, rgba(22,18,15,0.95), rgba(5,5,5,0.98));
+      z-index: 7;
+    }
+
+    .neck {
+      position: absolute;
+      left: 50%;
+      top: 23%;
+      width: 18%;
+      height: 13%;
+      transform: translateX(-50%);
+      border-radius: 30% 30% 8% 8%;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.075), transparent 32%, transparent 68%, rgba(0,0,0,0.7)),
+        linear-gradient(180deg, #1b1511, #030303);
+      z-index: 5;
+    }
+
+    .throat-light {
+      position: absolute;
+      left: 50%;
+      top: 27%;
+      width: 1px;
+      height: 13%;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, rgba(255,255,255,0.2), transparent);
+      opacity: 0.5;
+      z-index: 7;
+    }
+
+    .collar {
+      position: absolute;
+      left: 50%;
+      top: 31.5%;
+      width: 36%;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translateX(-50%);
+      border: 1px solid rgba(255,255,255,0.22);
+      background: linear-gradient(90deg, #090909, #181818, #050505);
+      color: #f8eeee;
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-shadow: 0 0 9px rgba(180,22,22,0.95);
+      box-shadow: 0 0 14px rgba(141,23,23,0.5), inset 0 0 10px rgba(255,255,255,0.08);
+      z-index: 10;
+    }
+
+    .shoulders {
+      position: absolute;
+      left: 50%;
+      top: 31%;
+      width: 74%;
+      height: 20%;
+      transform: translateX(-50%);
+      border-radius: 48% 48% 34% 34%;
+      background:
+        radial-gradient(ellipse at 23% 36%, rgba(255,255,255,0.12), transparent 24%),
+        radial-gradient(ellipse at 77% 36%, rgba(255,255,255,0.09), transparent 24%),
+        linear-gradient(118deg, transparent 0 32%, rgba(185,165,124,0.08) 38%, transparent 48%),
+        linear-gradient(180deg, #1d1712, #040404 76%);
+      z-index: 1;
+    }
+
+    .torso {
+      position: absolute;
+      left: 50%;
+      top: 35%;
+      width: 54%;
+      height: 34%;
+      transform: translateX(-50%);
+      border-radius: 39% 39% 24% 24%;
+      background:
+        radial-gradient(ellipse at 34% 22%, rgba(255,255,255,0.13), transparent 22%),
+        radial-gradient(ellipse at 66% 22%, rgba(255,255,255,0.1), transparent 22%),
+        linear-gradient(90deg, transparent 0 48%, rgba(255,255,255,0.085) 49%, rgba(0,0,0,0.55) 51%, transparent 53%),
+        linear-gradient(118deg, transparent 0 28%, rgba(185,165,124,0.09) 34%, transparent 47%),
+        linear-gradient(180deg, #1e1712, #050505 78%);
+      box-shadow: inset 0 18px 30px rgba(255,255,255,0.05), inset -24px 0 30px rgba(0,0,0,0.75);
+      z-index: 2;
+    }
+
+    .torso::before,
+    .torso::after {
+      content: "";
+      position: absolute;
+      left: 18%;
+      right: 18%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+      opacity: 0.6;
+    }
+
+    .torso::before { top: 34%; }
+    .torso::after { top: 52%; }
+
+    .waist {
+      position: absolute;
+      left: 50%;
+      top: 63%;
+      width: 42%;
+      height: 13%;
+      transform: translateX(-50%);
+      border-radius: 12% 12% 42% 42%;
+      background: linear-gradient(180deg, #090807, #020202);
+      z-index: 2;
+    }
+
+    .arm {
+      position: absolute;
+      top: 36%;
+      width: 16%;
+      height: 39%;
+      border-radius: 999px;
+      background:
+        radial-gradient(ellipse at 42% 28%, rgba(255,255,255,0.08), transparent 26%),
+        linear-gradient(180deg, #15110e, #020202);
+      transform-origin: top center;
+      z-index: 3;
+    }
+
+    .arm.left {
+      left: 20%;
+      transform: rotate(23deg);
+    }
+
+    .arm.right {
+      right: 20%;
+      transform: rotate(-23deg);
+    }
+
+    .forearm {
+      position: absolute;
+      top: 59%;
+      width: 14%;
+      height: 22%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #100d0b, #010101);
+      z-index: 4;
+    }
+
+    .forearm.left {
+      left: 36%;
+      transform: rotate(76deg);
+    }
+
+    .forearm.right {
+      right: 36%;
+      transform: rotate(-76deg);
+    }
+
+    .hand {
+      position: absolute;
+      top: 70%;
+      width: 10%;
+      height: 6%;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #120f0d, #020202);
+      z-index: 5;
+    }
+
+    .hand.left { left: 44%; }
+    .hand.right { right: 44%; }
+
+    .band,
+    .knot,
+    .ankle-line {
+      position: absolute;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: linear-gradient(90deg, #020202, #111, #020202);
+      box-shadow: 0 0 10px rgba(255,255,255,0.05);
+      z-index: 6;
+      transition: opacity 500ms ease;
+    }
+
+    .band {
+      top: 67%;
+      width: 17%;
+      height: 8px;
+    }
+
+    .band.left {
+      left: 34%;
+      transform: rotate(76deg);
+    }
+
+    .band.right {
+      right: 34%;
+      transform: rotate(-76deg);
+    }
+
+    .knot {
+      left: 50%;
+      top: 67%;
+      width: 24%;
+      height: 10px;
+      transform: translateX(-50%);
+    }
+
+    .legs {
+      position: absolute;
+      left: 50%;
+      bottom: 6%;
+      width: 88%;
+      height: 30%;
+      transform: translateX(-50%);
+    }
+
+    .legs::before,
+    .legs::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      width: 54%;
+      height: 80%;
+      border-radius: 48% 48% 18% 18%;
+      background:
+        radial-gradient(ellipse at 42% 30%, rgba(255,255,255,0.055), transparent 25%),
+        linear-gradient(180deg, #100f0e, #020202);
+    }
+
+    .legs::before {
+      left: 0;
+      transform: rotate(-18deg);
+    }
+
+    .legs::after {
+      right: 0;
+      transform: rotate(18deg);
+    }
+
+    .ankle-line {
+      left: 50%;
+      bottom: 13%;
+      width: 64%;
+      height: 8px;
+      transform: translateX(-50%);
+    }
+
+    .subject.look-1 { --eye-x: 47%; --eye-alpha: 0.2; --head: -1deg; }
+    .subject.look-2 { --eye-x: 42%; --eye-alpha: 0.34; --head: -2deg; }
+    .subject.look-3 { --eye-x: 37%; --eye-alpha: 0.52; --head: -4deg; }
+    .subject.look-4 { --eye-x: 31%; --eye-alpha: 0.8; --head: -6deg; --rise: 8px; }
+    .subject.open { --rise: 0px; --scale: 1.02; }
+    .subject.frozen { --scale: 0.99; filter: grayscale(0.7) drop-shadow(0 38px 46px rgba(0,0,0,0.9)); }
+
+    .subject.free .band,
+    .subject.free .ankle-line,
+    .subject.free .knot,
+    .subject.free .collar {
+      opacity: 0;
+    }
+
+    .petals,
+    .books,
+    .sound,
+    .effects {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .petal {
+      position: absolute;
+      width: 12px;
+      height: 7px;
+      border-radius: 60% 10% 60% 10%;
+      background: rgba(150,22,30,0.68);
+      opacity: 0.75;
+      transform: rotate(var(--r)) scale(var(--s));
+    }
+
+    .book-mark {
+      position: absolute;
+      width: 34px;
+      height: 44px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: linear-gradient(90deg, #111, #1d1a16 48%, #090909 50%);
+      transform: rotate(var(--r));
+      opacity: 0.7;
+    }
+
+    .wave {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      width: 42%;
+      height: 1px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), var(--red), transparent);
+      animation: wave 900ms ease-out forwards;
+    }
+
+    .flash-note {
+      position: absolute;
+      left: 50%;
+      top: 18%;
+      transform: translateX(-50%);
+      padding: 10px 14px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(0,0,0,0.62);
+      color: var(--pale);
+      font-family: var(--serif);
+      font-size: 15px;
+      animation: fadeNote 1300ms ease forwards;
+    }
+
+    .monitor-warning {
+      position: absolute;
+      top: 13%;
+      right: 7%;
+      display: none;
+      padding: 14px 16px;
+      border-left: 1px solid var(--red);
+      color: var(--white);
+      background: rgba(0,0,0,0.62);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      box-shadow: 0 0 28px rgba(141,23,23,0.17);
+    }
+
+    .monitor-warning.active {
+      display: block;
+      animation: glitch 900ms steps(2) infinite;
+    }
+
+    .app.unstable .room { animation: glitch 1.8s steps(2) infinite; }
+    .app.greenhouse { background: radial-gradient(circle at 50% 42%, rgba(120,18,24,0.22), transparent 30%), linear-gradient(180deg, #050606, #020302 60%, #071006); }
+    .app.true-end { animation: truePulse 2.2s steps(2) infinite; }
+
+    .right-panel {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .actions .btn:last-child { grid-column: 1 / -1; }
+
+    .feed-menu {
+      display: none;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .feed-menu.active { display: grid; }
+
+    .feed-menu .btn {
+      min-height: 42px;
+      padding-inline: 9px;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+    }
+
+    .event-choice {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.09);
+    }
+
+    .event-choice.active { display: block; }
+
+    .event-choice p {
+      margin: 0 0 10px;
+      color: var(--pale);
+      font-family: var(--serif);
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .event-buttons {
+      display: grid;
+      gap: 8px;
+    }
+
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0;
+      color: var(--gray);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .status-strip span {
+      min-height: 28px;
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid rgba(255,255,255,0.09);
+      padding: 7px 9px;
+      background: rgba(0,0,0,0.24);
+    }
+
+    .log {
+      min-height: 190px;
+      max-height: 260px;
+      overflow: auto;
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      color: var(--pale);
+      font-family: var(--serif);
+      font-size: 16px;
+      line-height: 1.65;
+    }
+
+    .log p { margin: 0 0 8px; }
+
+    .log .system {
+      color: var(--red);
+      font-family: var(--sans);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .log .gain {
+      color: var(--gold);
+      font-family: var(--sans);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .ending-screen {
+      align-items: center;
+      justify-content: center;
+      padding: 6vh 7vw;
+      text-align: center;
+    }
+
+    .ending-box { width: min(940px, 100%); }
+
+    .ending-kicker {
+      color: var(--red);
+      font-size: 11px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+    }
+
+    .ending-title {
+      margin: 18px 0 24px;
+      font-family: var(--serif);
+      font-size: clamp(42px, 8vw, 96px);
+      font-weight: 400;
+      line-height: 0.92;
+      text-transform: uppercase;
+    }
+
+    .ending-text {
+      width: min(700px, 100%);
+      margin: 0 auto 36px;
+      color: var(--pale);
+      font-family: var(--serif);
+      font-size: clamp(18px, 3vw, 30px);
+      line-height: 1.55;
+    }
+
+    @keyframes scan {
+      0% { transform: translateY(-18px); }
+      100% { transform: translateY(18px); }
+    }
+
+    @keyframes dust {
+      0%, 100% { transform: translate(0, 0); }
+      35% { transform: translate(-1px, 1px); }
+      70% { transform: translate(1px, -1px); }
+    }
+
+    @keyframes glitch {
+      0%, 100% { transform: translate(0, 0); filter: none; }
+      20% { transform: translate(2px, -1px); filter: contrast(140%); }
+      40% { transform: translate(-3px, 1px); filter: hue-rotate(-8deg); }
+      60% { transform: translate(1px, 2px); }
+      80% { transform: translate(-1px, -2px); }
+    }
+
+    @keyframes wave {
+      0% { opacity: 0; transform: translateX(-50%) scaleX(0.2); }
+      45% { opacity: 1; }
+      100% { opacity: 0; transform: translateX(-50%) scaleX(1.6); }
+    }
+
+    @keyframes fadeNote {
+      0% { opacity: 0; transform: translate(-50%, 8px); }
+      20% { opacity: 1; }
+      100% { opacity: 0; transform: translate(-50%, -10px); }
+    }
+
+    @keyframes truePulse {
+      0%, 100% { background-color: #030303; }
+      50% { background-color: #140303; }
+    }
+
+    @media (max-width: 980px) {
+      .play-area {
+        grid-template-columns: 1fr;
+      }
+
+      .room {
+        min-height: 470px;
+        order: -1;
+      }
+
+      .left-panel,
+      .right-panel {
+        display: grid;
+        gap: 14px;
+      }
+
+      .log {
+        min-height: 130px;
+        max-height: 170px;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .main-screen { padding: 13px; }
+
+      .camera-ui {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .camera-ui .center { display: none; }
+
+      .room {
+        min-height: 420px;
+      }
+
+      .subject {
+        width: min(300px, 76vw);
+      }
+
+      .actions .btn,
+      .btn {
+        min-height: 52px;
+        padding: 13px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="app" class="app">
+    <section id="titleScreen" class="screen title-screen active" aria-label="Title">
+      <div class="title-wrap">
+        <div class="catalogue">private acquisition / observation room a</div>
+        <h1>HUMAN<br>STOCK #001</h1>
+        <p class="subtitle">Property Acquired</p>
+        <p class="brief">18日間、観察し、与え、話し、離れる。<br>彼の状態は変わる。記録も変わる。最後に登録されるものも。</p>
+        <div class="start-line"></div>
+        <button id="startButton" class="btn red" type="button">START</button>
+      </div>
+    </section>
+
+    <section id="mainScreen" class="screen main-screen" aria-label="Observation room">
+      <div class="camera-ui" aria-hidden="true">
+        <div>DAY <strong id="dayLabel">1</strong> / ROOM 001</div>
+        <div class="center">REC - LOW LIGHT</div>
+        <div class="right">STATUS <strong id="statusLabel">QUIET</strong></div>
+      </div>
+
+      <div class="play-area">
+        <aside class="panel left-panel" aria-label="Protocol">
+          <p class="panel-title">Today's protocol</p>
+          <div id="missionText" class="mission">彼の反応をひとつ記録する。</div>
+          <div id="hintText" class="hint">行動すると状態が変わります。LEAVEで次の日へ進みます。</div>
+
+          <div class="meters" aria-label="Visible meters">
+            <div>
+              <div class="meter-label"><span>Trust</span><span id="trustValue">8</span></div>
+              <div class="meter-track"><div id="trustBar" class="meter-fill"></div></div>
+            </div>
+            <div>
+              <div class="meter-label"><span>Fear</span><span id="fearValue">22</span></div>
+              <div class="meter-track"><div id="fearBar" class="meter-fill"></div></div>
+            </div>
+            <div>
+              <div class="meter-label"><span>Curiosity</span><span id="curiosityValue">10</span></div>
+              <div class="meter-track"><div id="curiosityBar" class="meter-fill"></div></div>
+            </div>
+          </div>
+
+          <div class="inventory" aria-label="Given objects">
+            <span id="flowerCount">FLOWER 0</span>
+            <span id="bookCount">BOOK 0</span>
+            <span id="musicCount">MUSIC 0</span>
+            <span id="lightCount">LIGHT 0</span>
+          </div>
+        </aside>
+
+        <section class="room" id="room" aria-label="Dark observation room">
+          <div class="floor"></div>
+          <div class="petals" id="petals"></div>
+          <div class="books" id="books"></div>
+          <div class="sound" id="sound"></div>
+          <div class="effects" id="effects"></div>
+          <div id="monitorWarning" class="monitor-warning">
+            SUBJECT: YOU<br>
+            STATUS: OBSERVED
+          </div>
+
+          <div id="subject" class="subject" aria-label="Subject #001 silhouette">
+            <div class="hair"></div>
+            <div class="brow"></div>
+            <div class="mouth"></div>
+            <div class="jaw"></div>
+            <div class="neck"></div>
+            <div class="throat-light"></div>
+            <div class="shoulders"></div>
+            <div class="torso"></div>
+            <div class="waist"></div>
+            <div class="arm left"></div>
+            <div class="arm right"></div>
+            <div class="forearm left"></div>
+            <div class="forearm right"></div>
+            <div class="hand left"></div>
+            <div class="hand right"></div>
+            <div class="band left"></div>
+            <div class="band right"></div>
+            <div class="knot"></div>
+            <div class="legs"></div>
+            <div class="ankle-line"></div>
+            <div class="collar">#001</div>
+          </div>
+        </section>
+
+        <aside class="panel right-panel" aria-label="Controls">
+          <p class="panel-title">Actions</p>
+          <div class="actions">
+            <button class="btn" type="button" data-action="observe">OBSERVE</button>
+            <button class="btn" type="button" data-action="feed">FEED</button>
+            <button class="btn" type="button" data-action="clean">CLEAN</button>
+            <button class="btn" type="button" data-action="talk">TALK</button>
+            <button class="btn red" type="button" data-action="leave">LEAVE</button>
+          </div>
+
+          <div id="feedMenu" class="feed-menu" aria-label="Feed choices">
+            <button class="btn" type="button" data-feed="flower">FLOWER</button>
+            <button class="btn" type="button" data-feed="book">BOOK</button>
+            <button class="btn" type="button" data-feed="music">MUSIC</button>
+            <button class="btn" type="button" data-feed="light">LIGHT</button>
+          </div>
+
+          <div id="eventChoice" class="event-choice">
+            <p id="eventText"></p>
+            <div class="event-buttons">
+              <button class="btn" type="button" data-event="open">OPEN THE INNER DOOR</button>
+              <button class="btn red" type="button" data-event="seal">SEAL THE RECORD</button>
+            </div>
+          </div>
+
+          <div class="status-strip" aria-label="Abstract status">
+            <span id="pulseStatus">Pulse: low</span>
+            <span id="gazeStatus">Gaze: lowered</span>
+            <span id="roomStatus">Room: black</span>
+          </div>
+
+          <div id="log" class="log" aria-live="polite"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="endingScreen" class="screen ending-screen" aria-label="Ending">
+      <div class="ending-box">
+        <div class="ending-kicker">record closed</div>
+        <div id="endingTitle" class="ending-title">END</div>
+        <p id="endingText" class="ending-text"></p>
+        <button id="restartButton" class="btn red" type="button">RESTART</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Main state. Change these values to adjust difficulty and ending routes.
+    const initialState = {
+      day: 1,
+      trust: 8,
+      fear: 22,
+      curiosity: 10,
+      stress: 18,
+      attachment: 5,
+      actionToday: 0,
+      eventOpen: false,
+      ended: false,
+      actions: {
+        observe: 0,
+        clean: 0,
+        talk: 0,
+        leave: 0,
+        flower: 0,
+        book: 0,
+        music: 0,
+        light: 0
+      }
+    };
+
+    let state = JSON.parse(JSON.stringify(initialState));
+
+    const $ = (id) => document.getElementById(id);
+    const app = $("app");
+    const titleScreen = $("titleScreen");
+    const mainScreen = $("mainScreen");
+    const endingScreen = $("endingScreen");
+    const subject = $("subject");
+    const log = $("log");
+    const feedMenu = $("feedMenu");
+    const monitorWarning = $("monitorWarning");
+    const eventChoice = $("eventChoice");
+    const eventText = $("eventText");
+
+    const talkLines = [
+      { day: 1, text: "……" },
+      { day: 3, text: "ここは、どこですか" },
+      { day: 5, text: "あなたは、毎日来ますね" },
+      { day: 8, text: "外には何がありますか" },
+      { day: 12, text: "飼われているのは、本当に僕だけですか" },
+      { day: 15, text: "近づくと、あなたの顔も見えます" },
+      { day: 17, text: "あなたの名前も、登録されています" }
+    ];
+
+    const missions = [
+      "彼の反応をひとつ記録する。",
+      "何かを与える。拒否も記録される。",
+      "話しかける。沈黙でもよい。",
+      "部屋を変える。光、花、音、言葉。",
+      "あなた自身の反応を見る。"
+    ];
+
+    function showScreen(screen) {
+      titleScreen.classList.remove("active");
+      mainScreen.classList.remove("active");
+      endingScreen.classList.remove("active");
+      screen.classList.add("active");
+    }
+
+    function clamp(value) {
+      return Math.max(0, Math.min(100, value));
+    }
+
+    function change(delta) {
+      state.trust = clamp(state.trust + (delta.trust || 0));
+      state.fear = clamp(state.fear + (delta.fear || 0));
+      state.curiosity = clamp(state.curiosity + (delta.curiosity || 0));
+      state.stress = clamp(state.stress + (delta.stress || 0));
+      state.attachment = clamp(state.attachment + (delta.attachment || 0));
+
+      const changes = Object.entries(delta)
+        .filter(([, value]) => value)
+        .map(([key, value]) => `${key.toUpperCase()} ${value > 0 ? "+" : ""}${value}`)
+        .join(" / ");
+
+      if (changes) addLog(changes, "gain");
+    }
+
+    function addLog(text, type = "normal") {
+      const entry = document.createElement("p");
+      entry.textContent = text;
+      if (type !== "normal") entry.className = type;
+      log.prepend(entry);
+    }
+
+    function flash(text) {
+      const note = document.createElement("div");
+      note.className = "flash-note";
+      note.textContent = text;
+      $("effects").appendChild(note);
+      setTimeout(() => note.remove(), 1400);
+    }
+
+    function getTalkLine() {
+      let line = talkLines[0].text;
+      talkLines.forEach((item) => {
+        if (state.day >= item.day) line = item.text;
+      });
+      return line;
+    }
+
+    function getMood() {
+      if (state.curiosity >= 76) return "LISTENING";
+      if (state.stress >= 72) return "FRACTURED";
+      if (state.attachment >= 62) return "NEAR";
+      if (state.trust >= 58 && state.fear <= 34) return "OPEN";
+      if (state.fear >= 62) return "DISTANT";
+      return "QUIET";
+    }
+
+    function renderPetals() {
+      const petals = $("petals");
+      petals.innerHTML = "";
+      const count = Math.min(54, state.actions.flower * 9);
+      for (let i = 0; i < count; i += 1) {
+        const petal = document.createElement("i");
+        petal.className = "petal";
+        petal.style.left = `${8 + Math.random() * 84}%`;
+        petal.style.top = `${30 + Math.random() * 62}%`;
+        petal.style.setProperty("--r", `${Math.random() * 220 - 80}deg`);
+        petal.style.setProperty("--s", `${0.65 + Math.random() * 1.1}`);
+        petals.appendChild(petal);
+      }
+    }
+
+    function renderBooks() {
+      const books = $("books");
+      books.innerHTML = "";
+      const count = Math.min(6, state.actions.book);
+      for (let i = 0; i < count; i += 1) {
+        const book = document.createElement("i");
+        book.className = "book-mark";
+        book.style.left = `${18 + i * 10}%`;
+        book.style.top = `${72 + (i % 2) * 8}%`;
+        book.style.setProperty("--r", `${-16 + i * 8}deg`);
+        books.appendChild(book);
+      }
+    }
+
+    function renderSound() {
+      const sound = $("sound");
+      sound.innerHTML = "";
+      const wave = document.createElement("i");
+      wave.className = "wave";
+      sound.appendChild(wave);
+      setTimeout(() => wave.remove(), 1000);
+    }
+
+    function setBar(name, value) {
+      $(`${name}Value`).textContent = value;
+      $(`${name}Bar`).style.width = `${value}%`;
+    }
+
+    function updateUI() {
+      $("dayLabel").textContent = state.day;
+      $("statusLabel").textContent = getMood();
+
+      setBar("trust", state.trust);
+      setBar("fear", state.fear);
+      setBar("curiosity", state.curiosity);
+
+      $("flowerCount").textContent = `FLOWER ${state.actions.flower}`;
+      $("bookCount").textContent = `BOOK ${state.actions.book}`;
+      $("musicCount").textContent = `MUSIC ${state.actions.music}`;
+      $("lightCount").textContent = `LIGHT ${state.actions.light}`;
+
+      $("missionText").textContent = missions[(state.day - 1) % missions.length];
+      $("hintText").textContent = state.day < 18
+        ? `今日はあと ${Math.max(0, 3 - state.actionToday)} 回、彼に干渉できます。LEAVEで夜を閉じます。`
+        : "エンディング分岐が開いています。行動か、記録の封鎖を選んでください。";
+
+      const lookLevel = Math.min(4, Math.floor(state.actions.observe / 2));
+      subject.className = `subject look-${lookLevel}`;
+      if (state.trust > 58 && state.fear < 38) subject.classList.add("open");
+      if (state.actions.observe >= 9 && state.attachment < 30) subject.classList.add("frozen");
+      if (state.trust >= 66 && state.fear <= 30) subject.classList.add("free");
+
+      app.style.setProperty("--light", Math.min(0.22, 0.03 + state.actions.light * 0.055));
+      app.classList.toggle("unstable", state.day >= 10);
+      monitorWarning.classList.toggle("active", state.day >= 10 || state.eventOpen);
+      eventChoice.classList.toggle("active", state.day >= 12 && !state.eventOpen);
+
+      $("pulseStatus").textContent = state.stress > 66 ? "Pulse: uneven" : state.trust > 55 ? "Pulse: warm" : "Pulse: low";
+      $("gazeStatus").textContent = lookLevel >= 4 ? "Gaze: returned" : lookLevel >= 2 ? "Gaze: lifting" : "Gaze: lowered";
+      $("roomStatus").textContent = state.actions.flower >= 4 ? "Room: blooming" : state.actions.light >= 2 ? "Room: visible" : "Room: black";
+      eventText.textContent = "記録室の内側から、あなたの番号が呼ばれている。";
+
+      renderPetals();
+      renderBooks();
+    }
+
+    function useAction() {
+      state.actionToday += 1;
+      if (state.actionToday >= 3) {
+        addLog("今日の干渉枠は満たされた。夜を閉じるべきだ。", "system");
+      }
+    }
+
+    function observe() {
+      state.actions.observe += 1;
+      useAction();
+      change({ curiosity: 5, fear: 3, stress: 2, attachment: 1 });
+
+      const lines = [
+        "呼吸だけが、部屋の形を覚えている。",
+        "首輪の数字が、暗闇の底で瞬く。",
+        "こちらを見る寸前で、彼の視線が唇のように閉じる。",
+        "記録灯だけが、赤く咲いている。"
+      ];
+
+      addLog(state.actions.observe >= 8 ? "彼の目が、こちらの奥にある別のカメラを見る。美しさだけが逃げない。" : lines[state.actions.observe % lines.length]);
+      flash("OBSERVED");
+      checkEnding();
+    }
+
+    function clean() {
+      state.actions.clean += 1;
+      useAction();
+      change({ trust: 4, stress: -7, fear: -2, attachment: 2 });
+      addLog("床の埃が消える。沈黙だけが磨かれる。");
+      flash("ROOM STABILIZED");
+      checkEnding();
+    }
+
+    function talk() {
+      state.actions.talk += 1;
+      useAction();
+      change({ trust: 5, curiosity: 6, stress: -2, attachment: 5, fear: -1 });
+      addLog(`「${getTalkLine()}」`);
+      flash("VOICE RECORDED");
+      checkEnding();
+    }
+
+    function leave() {
+      state.actions.leave += 1;
+      state.day += 1;
+      state.actionToday = 0;
+      change({ stress: 3, curiosity: 2, attachment: state.actions.talk > 3 ? 2 : 0 });
+      feedMenu.classList.remove("active");
+      addLog(`DAY ${state.day} / 監視は継続される。`, "system");
+
+      if (state.day === 10) addLog("カメラの時刻が、あなたの脈と同じ速さで乱れる。");
+      if (state.day === 15) addLog("登録番号の欄に、知らない空白が増えている。");
+
+      checkEnding();
+    }
+
+    function feed(kind) {
+      state.actions[kind] += 1;
+      useAction();
+      feedMenu.classList.remove("active");
+
+      if (kind === "flower") {
+        change({ trust: 3, fear: -1, stress: -2, attachment: 4, curiosity: 2 });
+        addLog("花びらが落ちる。黒い床だけが、色を許す。");
+        flash("PETALS ADDED");
+      }
+
+      if (kind === "book") {
+        change({ trust: 4, curiosity: 8, stress: 1, attachment: 4 });
+        addLog("彼はページを見つめる。言葉が、ゆっくり口の形になる。");
+        flash("WORD ACQUIRED");
+      }
+
+      if (kind === "music") {
+        change({ curiosity: 5, stress: 5, fear: 1 });
+        addLog("音楽は聞こえない。ただ、ノイズが美しく震えている。");
+        renderSound();
+        flash("NOISE BLOOM");
+      }
+
+      if (kind === "light") {
+        change({ fear: -4, stress: -1, curiosity: 4, trust: 2 });
+        addLog("光が細く降りる。彼の影が、人の形に戻る。");
+        flash("LIGHT RAISED");
+      }
+
+      checkEnding();
+    }
+
+    function chooseEvent(answer) {
+      state.eventOpen = true;
+      eventChoice.classList.remove("active");
+
+      if (answer === "open") {
+        change({ curiosity: 12, trust: 5, fear: -3, stress: 8 });
+        addLog("内扉が開く。向こう側で、あなたの椅子が照らされている。", "system");
+        flash("SUBJECT: YOU");
+      } else {
+        change({ fear: 8, stress: -4, curiosity: -6 });
+        addLog("記録は封じられた。けれど赤い灯は消えない。", "system");
+        flash("RECORD SEALED");
+      }
+
+      updateUI();
+    }
+
+    function chooseEnding() {
+      const score = {
+        true: state.curiosity >= 78 || state.eventOpen ? 110 + state.curiosity : state.curiosity,
+        escape: state.trust >= 66 && state.fear <= 30 ? 98 + state.trust - state.fear : 0,
+        friend: state.actions.talk + state.actions.book >= 9 ? 88 + state.actions.talk + state.actions.book : 0,
+        gardener: state.actions.flower >= 5 ? 84 + state.actions.flower : 0,
+        collector: state.actions.observe >= 8 ? 82 + state.actions.observe : 0
+      };
+
+      const winner = Object.entries(score).sort((a, b) => b[1] - a[1])[0][0];
+
+      if (winner === "true") {
+        return { title: "HUMAN STOCK #002", text: "REGISTERED", className: "true-end" };
+      }
+
+      if (winner === "escape") {
+        return { title: "ESCAPE END", text: "扉は開く。外へ出る。けれど廊下の先には、同じ黒い部屋が無数に並んでいる。", className: "" };
+      }
+
+      if (winner === "friend") {
+        return { title: "FRIEND END", text: "拘束は、いつの間にか床へ落ちていた。彼は言う。名前で呼んでください。", className: "" };
+      }
+
+      if (winner === "gardener") {
+        return { title: "GARDENER END", text: "部屋は温室になる。彼は花を見て言う。花は檻の中でも咲くんですね。", className: "greenhouse" };
+      }
+
+      return { title: "COLLECTOR END", text: "彼は彫刻のように動かなくなる。あなたは美しいものを所有したかっただけ。", className: "" };
+    }
+
+    function checkEnding() {
+      updateUI();
+      if (state.ended || state.day < 18) return;
+
+      const ending = chooseEnding();
+      state.ended = true;
+
+      app.classList.remove("greenhouse", "true-end");
+      if (ending.className) app.classList.add(ending.className);
+      $("endingTitle").textContent = ending.title;
+      $("endingText").textContent = ending.text;
+      showScreen(endingScreen);
+    }
+
+    function startGame() {
+      showScreen(mainScreen);
+      addLog("DAY 1 / SUBJECT #001 / Property Acquired", "system");
+      addLog("黒い部屋の中央で、彼は静かに座っている。");
+      updateUI();
+    }
+
+    function resetGame() {
+      state = JSON.parse(JSON.stringify(initialState));
+      log.innerHTML = "";
+      feedMenu.classList.remove("active");
+      app.className = "app";
+      app.style.removeProperty("--light");
+      $("petals").innerHTML = "";
+      $("books").innerHTML = "";
+      $("sound").innerHTML = "";
+      $("effects").innerHTML = "";
+      startGame();
+    }
+
+    $("startButton").addEventListener("click", startGame);
+    $("restartButton").addEventListener("click", resetGame);
+
+    document.querySelectorAll("[data-action]").forEach((button) => {
+      button.addEventListener("click", () => {
+        if (state.ended) return;
+        const action = button.dataset.action;
+
+        if (action === "feed") {
+          feedMenu.classList.toggle("active");
+          addLog("与えるものを選ぶ。何を与えても、記録される。", "system");
+          return;
+        }
+
+        if (action === "observe") observe();
+        if (action === "clean") clean();
+        if (action === "talk") talk();
+        if (action === "leave") leave();
+      });
+    });
+
+    document.querySelectorAll("[data-feed]").forEach((button) => {
+      button.addEventListener("click", () => {
+        if (!state.ended) feed(button.dataset.feed);
+      });
+    });
+
+    document.querySelectorAll("[data-event]").forEach((button) => {
+      button.addEventListener("click", () => chooseEvent(button.dataset.event));
+    });
+  </script>
+</body>
+</html>
